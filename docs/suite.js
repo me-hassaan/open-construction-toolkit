@@ -1,4 +1,5 @@
 'use strict';
+(()=>{
 const E=Engineering,$=s=>document.querySelector(s),content=$('#content'),nav=$('#nav'),F=(v,d=3)=>Number(v).toLocaleString('en',{maximumFractionDigits:d}),C=(v)=>F(v,2);
 const modules=[
  ['overview','▦','Dashboard','Start here'],
@@ -83,3 +84,5 @@ function boq(){
 const render={overview,masonry,slab,shapes,steel,load,cable,pipe,scada,tray,boq};
 function go(id){if(current==='boq'&&id!=='boq'&&captureBoq){captureBoq();captureBoq=null;}current=render[id]?id:'overview';content.replaceChildren();for(const b of nav.children){b.classList.toggle('selected',b.dataset.id===current);b.setAttribute('aria-current',b.dataset.id===current?'page':'false');}render[current]();window.scrollTo(0,0);}
 for(const m of modules){const b=el('button');b.dataset.id=m[0];b.append(el('span','navicon',m[1]),el('span','',m[2]));b.addEventListener('click',()=>go(m[0]));nav.append(b);}go('overview');
+
+})();
