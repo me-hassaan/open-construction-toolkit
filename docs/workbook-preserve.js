@@ -35,13 +35,13 @@ const WorkbookPreserve=(()=>{
   const files=await unpack(file),get=n=>files[n]?xml(dec.decode(files[n])):null;
   const wb=get('xl/workbook.xml'),rels=get('xl/_rels/workbook.xml.rels');
   if(!wb||!rels)throw Error('Workbook relationships missing');
-  if(nodes(wb,'workbookProtection').length)throw Error('Protected workbook not supported');
+  if(nodes(wb,'workbookProtection').some(x=>[...x.attributes].some(a=>/password|hash|salt|spinCount/i.test(a.name)?Boolean(a.value):!['0','false',''].includes(a.value))))throw Error('Protected workbook not supported');
   const strings=nodes(get('xl/sharedStrings.xml'),'si').map(si=>nodes(si,'t').map(t=>t.textContent).join(''));
   const docs=new Map(),changes=[],summaries=[];let totalRows=0;
   for(const sh of nodes(wb,'sheet')){
    const name=sh.getAttribute('name')||'Worksheet',rid=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id'),rel=nodes(rels,'Relationship').find(r=>r.getAttribute('Id')===rid);
    if(!rel||!rel.getAttribute('Type')?.endsWith('/worksheet')||sh.getAttribute('state')==='hidden'||sh.getAttribute('state')==='veryHidden'){summaries.push({name,status:'Skipped: hidden or non-worksheet',matched:0});continue;}
-   const path=sheetTarget(rel.getAttribute('Target')),ws=get(path);if(!ws||nodes(ws,'sheetProtection').length){summaries.push({name,status:'Skipped: protected or missing sheet',matched:0});continue;}
+   const path=sheetTarget(rel.getAttribute('Target')),ws=get(path);if(!ws||nodes(ws,'sheetProtection').some(x=>[...x.attributes].some(a=>/password|hash|salt|spinCount/i.test(a.name)?Boolean(a.value):!['0','false',''].includes(a.value)))){summaries.push({name,status:'Skipped: protected or missing sheet',matched:0});continue;}
    let rows=nodes(ws,'row');totalRows+=rows.length;if(totalRows>20000)throw Error('Workbook exceeds 20,000 worksheet rows');
    const getCells=r=>new Map(nodes(r,'c').map(c=>[col(c.getAttribute('r')),c]));
    let header=-1,map;for(let i=0;i<Math.min(rows.length,50);i++){let values=[];for(const [k,c] of getCells(rows[i]))if(k>=0&&k<201)values[k]=cellValue(c,strings);map=headerMap(Array.from({length:values.length},(_,j)=>values[j]??''));if(['description','unit','quantity','rate'].every(k=>map[k]>=0&&values.filter(v=>headerMap([v??''])[k]===0).length===1)){header=i;break;}}
