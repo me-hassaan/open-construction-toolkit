@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const c=require('./app.js');
+const approx=(a,b)=>assert.ok(Math.abs(a-b)<1e-9, a+' != '+b);
+approx(c.steel({shape:'CHS',width:219,thickness:8,length:6,count:2,density:7850}).total,Math.PI*8*211*.00785*12);
+approx(c.steel({shape:'RHS',width:100,height:50,thickness:5,length:1,count:1,density:7850}).kgm,10.99);
+assert.throws(()=>c.steel({shape:'CHS',width:100,thickness:50,length:1,count:1,density:7850}));
+approx(c.concrete({length:1,width:2,depth:.5,count:3,waste:10}).order,3.3);
+approx(c.voltage({phases:1,voltage:230,current:20,length:100,resistance:2,reactance:0,pf:1,ampacity:''}).drop,8);
+approx(c.voltage({phases:3,voltage:400,current:100,length:100,resistance:.2,reactance:0,pf:1,ampacity:90}).drop,2*Math.sqrt(3));
+assert.equal(c.voltage({phases:3,voltage:400,current:100,length:100,resistance:.2,reactance:0,pf:1,ampacity:90}).ampacity,false);
+const quote=c.boq([{id:'1',description:'Test',unit:'m',quantity:'2.5',rate:'7500'},{id:'2',description:'Test 2',unit:'m³',quantity:'4',rate:'350'}],'15');
+assert.equal(c.formatCents(quote.total),'23172.50');
+assert.equal(c.boq([{id:'1',description:'Round',unit:'m',quantity:'1',rate:'1.005'}],'0').subtotal,101n);
+assert.throws(()=>c.boq([{id:'1',description:'Zero',unit:'m',quantity:'0',rate:'1'}],'0'));
+assert.throws(()=>c.boq([{id:'1',description:'A',unit:'m',quantity:'1',rate:'1'},{id:'1',description:'B',unit:'m',quantity:'1',rate:'1'}],'0'));
+assert.equal(c.csvCell('=1+1'),'"\'=1+1"');
+console.log('12 browser-calculator assertions passed.');
