@@ -55,3 +55,12 @@ The [browser toolkit](docs/README.md) offers interactive steel, concrete, voltag
 The web suite now includes masonry and mortar takeoff, roof/slab quantities, shape illustrations, steel, electrical load and cable candidate screening, pipe hydraulics, PLC/SCADA I/O and CPU/HMI family planning, cable/tray takeoff, and CSV/XLSX BOQ import, rate matching and export. It runs locally in the browser: uploaded BOQs are not sent to a server. The built-in Saudi material benchmarks have limited coverage, are dated and sourced; custom local rate cards can be imported. Unmatched items remain unpriced. Treat all calculations as preliminary, not approved engineering design or binding quotations.
 
 Run advanced regression checks: `node docs/suite.test.js`. Independent pilot feedback is welcome in [issue #1](https://github.com/me-hassaan/open-construction-toolkit/issues/1).
+
+
+## Open Construction Pro
+
+[Live Pro dashboard](https://me-hassaan.github.io/open-construction-toolkit/index.html?v=4) | [Implementation and acceptance checklist](docs/PRO-ROADMAP.md)
+
+The expanded browser toolkit provides 51 calculation tools, including a searchable 42-calculator quantity and cost catalog, selected BOQ transfers, local project snapshots and JSON backups. A conservative Excel rate-only copy scans visible sheets and proposes exact matches for pre-existing blank numeric rate cells. It leaves existing values and formulas intact, rejects unsupported workbook types, and requires review and recalculation in Excel. No universal live-market pricing or engineering certification is implied.
+
+Regression suite: `node docs/pro.test.js`. The project remains an early-stage open-source tool; independent engineering verification and real pilot feedback are welcome.
