@@ -46,3 +46,12 @@ MIT licensed. No client drawings, confidential rates or personal records are inc
 ## Browser demo
 
 The [browser toolkit](docs/README.md) offers interactive steel, concrete, voltage-drop and BOQ calculators without installation. Open `docs/index.html` alongside `docs/app.js` in a modern browser. See the [validation examples and limitations](docs/VALIDATION.md). Run `node docs/app.test.js` to reproduce the browser calculation tests.
+
+
+## Advanced engineering web suite
+
+[Open the live engineering dashboard](https://me-hassaan.github.io/open-construction-toolkit/) | [Advanced module documentation](docs/ADVANCED.md)
+
+The web suite now includes masonry and mortar takeoff, roof/slab quantities, shape illustrations, steel, electrical load and cable candidate screening, pipe hydraulics, PLC/SCADA I/O and CPU/HMI family planning, cable/tray takeoff, and CSV/XLSX BOQ import, rate matching and export. It runs locally in the browser: uploaded BOQs are not sent to a server. The built-in Saudi material benchmarks have limited coverage, are dated and sourced; custom local rate cards can be imported. Unmatched items remain unpriced. Treat all calculations as preliminary, not approved engineering design or binding quotations.
+
+Run advanced regression checks: `node docs/suite.test.js`. Independent pilot feedback is welcome in [issue #1](https://github.com/me-hassaan/open-construction-toolkit/issues/1).
