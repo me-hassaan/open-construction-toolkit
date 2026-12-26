@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./engineering.js');
+const near=(a,b,eps=1e-8)=>assert.ok(Math.abs(a-b)<eps,a+' != '+b);
+const base={length:10,height:3,thickness:200,openings:2,unitLength:390,unitHeight:190,joint:10,waste:5,mortarWaste:10,mix:'1:4',dry:1.33,bag:50,density:1440,faces:2,plasterThickness:12,plasterMix:'1:4',kind:'Concrete block',unitRate:2,cementRate:16,sandRate:40,wallLabour:20,plasterLabour:12};
+const w=E.wall(base);near(w.area,28);assert.equal(w.units,368);near(w.fitted,350);near(w.plasterArea,56);assert.ok(w.bags>0);assert.throws(()=>E.wall({...base,openings:35}));
+const s=E.slab({length:6,width:4,depth:150,openings:0,waste:5,barX:12,barY:12,spacingX:150,spacingY:150,layers:1,cover:25,steelWaste:10,mix:'1:2:4',dry:1.54,bag:50,density:1440,concreteRate:200,steelRate:3,formRate:40,labour:20});
+near(s.net,3.6);near(s.order,3.78);assert.equal(s.countX,28);assert.equal(s.countY,41);near(s.form,27);
+near(E.geometry({shape:'cube',a:2}).volume,8);near(E.geometry({shape:'cube',a:2}).surface,24);near(E.geometry({shape:'cylinder',a:2,c:3}).volume,3*Math.PI);near(E.geometry({shape:'cone',a:2,c:3}).volume,Math.PI);near(E.geometry({shape:'sphere',a:2}).volume,4*Math.PI/3);
+const l=E.load({kw:80,demand:100,eff:100,pf:1,voltage:400,phases:3,hours:8,days:25,energyRate:.2});near(l.current,80000/(400*Math.sqrt(3)));near(l.kwh,16000);near(l.cost,3200);
+const c=E.cable({phases:3,voltage:400,current:80,length:50,pf:.85,correction:.8,maxDrop:3},[{size:16,ampacity:80,r:1.4,x:.08},{size:25,ampacity:105,r:.88,x:.08}]);assert.equal(c.selected.size,25);assert.equal(c.rows[0].thermal,false);
+const pipe=E.pipe({flow:4,length:60,density:1000,friction:.025,k:5,maxVelocity:2,maxHead:10},[{id:40},{id:50},{id:63},{id:75}]);near(pipe.minimumID,Math.sqrt(4*.004/(Math.PI*2))*1000);assert.equal(pipe.selected.id,63);
+const io=E.io({spare:20,builtdi:14,builtdo:10,builtai:0,builtao:0,chdi:16,chdo:16,chai:4,chao:2},[{qty:10,di:3,do:1,ai:0,ao:0}]);assert.equal(io.points,40);assert.equal(io.rows[0].target,36);assert.equal(io.rows[0].modules,2);assert.equal(io.rows[1].modules,1);
+const t=E.tray({route:80,runs:3,slack:10,support:1.5,stock:3});near(t.cable,264);assert.equal(t.sections,27);assert.equal(t.supports,55);
+const rows=E.extractBoq(E.csvParse('Project quotation\nItem,Description,Unit,Qty,Unit Rate\n1,"Cement, grey",bag,2,15\n2,Cable,m,5,\n'));assert.equal(rows.length,2);assert.equal(rows[0].description,'Cement, grey');assert.equal(rows[0].rate,'15');assert.equal(rows[1].rate,'');
+const card=[{country:'Saudi Arabia',city:'*',currency:'SAR',description:'Ordinary cement',unit:'bag',rate:15},{country:'Saudi Arabia',city:'Jeddah',currency:'SAR',description:'Ordinary cement',unit:'bags',rate:14}];
+assert.equal(E.rateMatch({description:'Ordinary cement',unit:'bag'},card,{country:'Saudi Arabia',city:'Jeddah',currency:'SAR'}).rate,14);assert.equal(E.rateMatch({description:'Ordinary cement',unit:'bag'},card,{country:'Pakistan',city:'Lahore',currency:'PKR'}),null);
+console.log('Advanced engineering suite assertions passed: masonry, slab, geometry, electrical, pipe, PLC, tray, BOQ import and rate matching.');

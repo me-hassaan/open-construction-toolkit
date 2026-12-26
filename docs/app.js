@@ -47,7 +47,7 @@ const Calc = (() => {
   return {steel,concrete,voltage,boq,formatCents,csvCell};
 })();
 if(typeof module!=='undefined')module.exports=Calc;
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&document.querySelector('#steel')){
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const fmt=(v,n=3)=>v.toLocaleString('en',{maximumFractionDigits:n,minimumFractionDigits:0});
   function result(form,values){const out=form.querySelector('.result');out.replaceChildren();for(const [label,value] of values){const d=document.createElement('div');const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=value;d.append(a,b);out.append(d);}}
