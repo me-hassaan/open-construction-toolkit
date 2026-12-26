@@ -41,3 +41,8 @@ Required column names: `item,description,unit,quantity,unit_rate`. An optional `
 Version 0.1.0 is an initial release. Adoption and production performance are not yet established. Feedback, reproducible bug reports and contributions are welcome. See CONTRIBUTING.md.
 
 MIT licensed. No client drawings, confidential rates or personal records are included.
+
+
+## Browser demo
+
+The [browser toolkit](docs/README.md) offers interactive steel, concrete, voltage-drop and BOQ calculators without installation. Open `docs/index.html` alongside `docs/app.js` in a modern browser. See the [validation examples and limitations](docs/VALIDATION.md). Run `node docs/app.test.js` to reproduce the browser calculation tests.
