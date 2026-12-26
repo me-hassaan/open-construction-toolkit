@@ -5,7 +5,7 @@
 - Searchable trade filters, explicit formulas, input validation, example defaults, selected-quantity transfer into the existing BOQ. Existing 9 calculation modules plus BOQ desk remain available.
 - Named local project snapshots with JSON import/export; current BOQ rows, rates and location are retained. Custom rate-card files and original workbook formats are not saved.
 - 42 numerical test examples and invalid-input checks; local snapshot round-trip checks. Run `node docs/pro.test.js` alongside existing tests. These are regression checks, not independent certification.
-- Existing CSV/XLSX import, exact rate matching and exports remain.
+- Existing CSV/XLSX import, exact rate matching and exports remain. Phase 2 adds a conservative reviewed rate-only XLSX copy with original non-target ZIP payloads retained. Only pre-existing blank numeric rate cells are eligible; protection, macros, signatures and external links are excluded. Recalculate in Excel after export.
 
 ## Acceptance checklist (not a completion percentage)
 | Workstream | Status / remaining acceptance requirements |
@@ -14,7 +14,7 @@
 | Electrical and solar | Expanded material counts and PV nameplate quantities; protective-device coordination, verified cable data, solar energy and string design outstanding |
 | Mechanical, plumbing, fire | Expanded straight duct, pipe, insulation and count takeoff; verified HVAC load, hydraulic and fire design outstanding |
 | Automation | Existing I/O planner plus motor, instrument, terminals and network counts; verified manufacturer SKU/firmware compatibility and complete catalog outstanding |
-| Commercial and BOQ | Rate analysis and labour/equipment/transport estimates; original XLSX preservation, multiple sheets, multi-currency, supplier comparison, verified local market rates outstanding |
+| Commercial and BOQ | Rate analysis and labour/equipment/transport estimates; conservative rate-only XLSX copy across visible sheets (tested on supported layouts); full workbook editing, multi-currency, supplier comparison, verified local market rates outstanding |
 | Drawings | PDF/CAD measurement and automatic takeoff outstanding |
 | Project management | Local project snapshots only; programme, progress, cashflow, procurement, user roles and cloud backup outstanding |
 | Reporting | Existing CSV/XLSX; professional PDF reports and company branding outstanding |

@@ -14,7 +14,8 @@ const modules=[
  ['pipe','◉','Pipe selection','Velocity, friction and head loss'],
  ['scada','▦','PLC / SCADA','I/O allocation, CPU and HMI families'],
  ['tray','▤','Cable & tray takeoff','Cable lengths, trays and supports'],
- ['boq','▤','BOQ pricing desk','Excel/CSV import, rate lookup, totals']
+ ['boq','▤','BOQ pricing desk','Excel/CSV import, rate lookup, totals'],
+ ['preserve','▤','Excel rate-only copy','Price blank cells without rebuilding workbook']
 ];
 let captureBoq=null,boqRows=[],rateCard=[...nationalRates],location={country:'Saudi Arabia',city:'Jeddah',currency:'SAR',tax:'0'},current='overview';
 const el=(tag,cls,text)=>{let x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
@@ -93,7 +94,7 @@ function catalog(){
  form.addEventListener('submit',e=>e.preventDefault());filters.append(form);content.append(filters);
  const info=el('p','small'),grid=el('div','cardgrid');content.append(info,grid);
  function draw(){const f=data(form),query=f.search.trim().toLowerCase();let items=ProCatalog.list.filter(d=>(f.category==='All trades'||d.category===f.category)&&[d.title,d.category,d.formula].join(' ').toLowerCase().includes(query));grid.replaceChildren();info.textContent=items.length+' calculators found';for(const d of items){const b=el('button','modulecard');b.append(el('span','pill',d.category),el('strong','',d.title),el('span','',d.formula),el('span','open','Calculate →'));b.addEventListener('click',()=>{selectedCalculation=d;go('procalc');});grid.append(b);}}
- form.addEventListener('input',draw);form.addEventListener('change',draw);draw();
+ form.addEventListener('input',draw);draw();
 }
 function procalc(){
  const d=selectedCalculation;if(!d){catalog();return;}
@@ -117,7 +118,16 @@ function projects(){
  const saved=panel('Saved projects'),list=el('div');saved.append(list);content.append(saved);function draw(){list.replaceChildren();try{const rows=ProProjects.read(localStorage);if(!rows.length){list.append(el('p','empty','No saved projects yet.'));return;}for(const r of rows){const item=el('div','projectrow');const meta=el('div');meta.append(el('strong','',r.name),el('p','small',r.location.city+' · '+r.location.currency+' · '+r.rows.length+' BOQ lines · '+r.updated));item.append(meta,btn('Open estimate',()=>{if(confirm('Replace current working estimate with '+r.name+'?'))load(r);}));list.append(item);}}catch(e){list.append(notice(e.message,true));}}draw();
 }
 
-const render={overview,masonry,slab,shapes,steel,load,cable,pipe,scada,tray,boq,catalog,procalc,projects};
+function preserve(){
+ head('Excel rate-only copy','Review matched blank unit-rate cells across visible worksheets and download a separate copy. Existing values and formulas are not overwritten.','Commercial / workbook pricing');
+ const p=panel('1. Workbook and pricing basis'),form=el('form');makeFields([g('',[field('country','Country',location.country),field('city','City',location.city),field('currency','Workbook currency',location.currency),field('basis','Workbook unit-rate tax basis','exclusive',[['exclusive','Tax exclusive'],['inclusive','Tax inclusive']])])],form);form.addEventListener('submit',e=>e.preventDefault());const file=el('input');file.type='file';file.accept='.xlsx';const lab=el('label','field','Original XLSX workbook');lab.append(file);p.append(form,lab,notice('Use the BOQ desk to import a supplier rate card first, or use the limited Saudi national benchmark. Only exact description/unit/currency and matching tax-basis rates qualify. Confirm all rates are appropriate for the workbook scope.',true));const status=el('div','status'),err=el('div','error'),out=panel('2. Review proposed changes');let run=null;const scan=btn('Scan workbook',async()=>{try{scan.disabled=true;out.replaceChildren(el('h2','','2. Review proposed changes'));err.textContent='';run=null;const f=file.files[0],a=data(form);if(!f)throw Error('Choose an XLSX file first');if(!a.country.trim()||!a.city.trim()||!/^[A-Z]{3}$/.test(a.currency.trim().toUpperCase()))throw Error('Enter country, city and 3-letter currency');status.textContent='Scanning workbook…';run=await WorkbookPreserve.inspect(f,rateCard,{country:a.country,city:a.city,currency:a.currency.trim().toUpperCase()},a.basis,E.rateMatch,E.headerMap);status.textContent=run.changes.length+' eligible blank rate cells; review before export.';table(out,['Sheet','Status','Matches','Existing','No match','Skipped blank / merged'],run.summaries.map(s=>[s.name,s.status,s.matched,s.existing??'',s.unmatched??'',s.skipped??'']));if(!run.changes.length)return;
+ let selected=new Set(),checkrows=el('div','scroll'),t=el('table','tbl'),h=el('tr');for(const label of ['Use','Sheet / Cell','Description','Unit','Qty','New Rate','Source'])h.append(el('th','',label));t.append(h);
+ for(const x of run.changes){const tr=el('tr'),td=el('td'),ck=el('input');ck.type='checkbox';ck.setAttribute('aria-label','Use '+x.name+' '+x.ref);ck.addEventListener('change',()=>ck.checked?selected.add(x):selected.delete(x));td.append(ck);tr.append(td);for(const a of [x.name+' / '+x.ref,x.description,x.unit,x.qty,C(x.rate),x.source])tr.append(el('td','',a));t.append(tr);}checkrows.append(t);out.append(checkrows);
+ out.append(btn('Select all reviewed matches',()=>{for(const ck of checkrows.querySelectorAll('input')){ck.checked=true;ck.dispatchEvent(new Event('change'));}}),btn('Download rate-only XLSX copy',()=>{try{const bytes=WorkbookPreserve.exportCopy(run,[...selected],XlsxWriter.zip),url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),link=el('a');link.href=url;link.download='rate-only-copy.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent=selected.size+' selected cells exported. Reopen in Excel and recalculate before issue. Scan again for another copy.';err.textContent='';}catch(e){err.textContent=e.message;}},true));
+ }catch(e){status.textContent='';err.textContent=e.message;}finally{scan.disabled=false;}},true);p.append(scan,status,err);content.append(p,out,notice('Original file is never modified. Existing blank numeric cells only; no rate-column insertion, formula overwrites or unrecognized layouts. Unsupported workbooks are rejected. Original workbook formulas may have stale cached values; recalculate in Excel. Export is a repacked copy, not byte-identical to original.'));
+}
+
+const render={overview,masonry,slab,shapes,steel,load,cable,pipe,scada,tray,boq,catalog,procalc,projects,preserve};
 function go(id){if(current==='boq'&&id!=='boq'&&captureBoq){captureBoq();captureBoq=null;}current=render[id]?id:'overview';content.replaceChildren();for(const b of nav.children){b.classList.toggle('selected',b.dataset.id===(current==='procalc'?'catalog':current));b.setAttribute('aria-current',b.dataset.id===(current==='procalc'?'catalog':current)?'page':'false');}render[current]();window.scrollTo(0,0);}
 for(const m of modules){const b=el('button');b.dataset.id=m[0];b.append(el('span','navicon',m[1]),el('span','',m[2]));b.addEventListener('click',()=>go(m[0]));nav.append(b);}go('overview');
 

@@ -3,7 +3,7 @@
 const XlsxWriter=(()=>{
 const te=new TextEncoder();
 function crc32(a){let crc=0xffffffff;for(const b of a){crc^=b;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
-function zip(files){let local=[],central=[],offset=0,centralSize=0;for(const [name,value] of Object.entries(files)){const nb=te.encode(name),data=te.encode(value),crc=crc32(data),l=new Uint8Array(30+nb.length),d=new DataView(l.buffer);d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint32(14,crc,true);d.setUint32(18,data.length,true);d.setUint32(22,data.length,true);d.setUint16(26,nb.length,true);l.set(nb,30);local.push(l,data);
+function zip(files){let local=[],central=[],offset=0,centralSize=0;for(const [name,value] of Object.entries(files)){const nb=te.encode(name),data=value instanceof Uint8Array?value:te.encode(value),crc=crc32(data),l=new Uint8Array(30+nb.length),d=new DataView(l.buffer);d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint32(14,crc,true);d.setUint32(18,data.length,true);d.setUint32(22,data.length,true);d.setUint16(26,nb.length,true);l.set(nb,30);local.push(l,data);
 const c=new Uint8Array(46+nb.length),v=new DataView(c.buffer);v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint32(16,crc,true);v.setUint32(20,data.length,true);v.setUint32(24,data.length,true);v.setUint16(28,nb.length,true);v.setUint32(42,offset,true);c.set(nb,46);central.push(c);offset+=l.length+data.length;centralSize+=c.length;}
 const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);const all=new Uint8Array(offset+centralSize+22);let p=0;for(const a of [...local,...central,end]){all.set(a,p);p+=a.length;}return all;}
 const esc=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -33,6 +33,6 @@ return zip({
 'xl/_rels/workbook.xml.rels':decl+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+relationships+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+relationships+'/styles" Target="styles.xml"/></Relationships>',
 'xl/worksheets/sheet1.xml':sheet,'xl/styles.xml':style});
 }
-return {make};
+return {make,zip};
 })();
 if(typeof module!=='undefined')module.exports=XlsxWriter;
