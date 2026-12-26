@@ -1,0 +1,43 @@
+# Open Construction Toolkit
+
+An early-stage open-source Python toolkit for construction estimators, quantity surveyors, and engineering teams. It makes basic takeoffs and commercial arithmetic reproducible rather than hiding assumptions in spreadsheets.
+
+## Features
+
+- Theoretical member mass for CHS, RHS, SHS, flat steel, plates and solid round bars.
+- Rectangular concrete volume, with separate net and waste-adjusted quantities.
+- Preliminary single- and three-phase AC voltage-drop calculations using user-supplied cable data.
+- CSV BOQ validation: required fields, duplicate IDs, positive quantities, valid rates, optional stated-amount reconciliation.
+- Editable XLSX quotations with line, subtotal, tax and total formulas.
+
+## Quick start
+
+Python 3.10 or later:
+
+```sh
+python -m pip install .
+construction-toolkit steel CHS --width 219 --thickness 8 --length 6 --count 2
+construction-toolkit concrete --length 1.2 --width 1.2 --depth 0.5 --count 4 --waste 5
+construction-toolkit boq examples/sample_boq.csv --tax 15 --currency SAR --xlsx quote.xlsx
+construction-toolkit voltage-drop --phases 3 --voltage 400 --current 80 --length 50 --resistance 0.4 --reactance 0.08 --pf 0.85
+python -m unittest discover -s tests -v
+```
+
+The sample quantities, rates and tax are illustrative, not a market quotation or tax recommendation.
+
+## CSV input
+
+Required column names: `item,description,unit,quantity,unit_rate`. An optional `amount` column is checked against independently recomputed amounts. Unit prices must be supplied by the user in the selected currency. Tax is optional and defaults to zero. Subtotal is the sum of individually rounded line amounts; tax is rounded separately using decimal half-up rounding. Excel formulas recalculate when opened in a compatible spreadsheet program.
+
+## Formulas and limits
+
+- Steel mass: cross-sectional area (mm²) × 10⁻⁶ × density (kg/m³) × length (m) × count. Default density is 7,850 kg/m³. Rectangular hollow sections use sharp-corner geometry, not manufacturer's rounded sections. Excludes bolts, welds, coating, allowances and connections. Use certified section tables for procurement.
+- Concrete: rectangular length × width × depth × count. Order quantity adds user-controlled waste; no deduction for voids or embedded objects.
+- AC voltage drop (lagging PF): K × I × L(km) × (R cos φ + X sin φ), where K=2 (single-phase) or √3 (balanced three-phase). Use conductor resistance at operating temperature, appropriate reactance, and one-way circuit length. Use phase-to-phase voltage for three-phase percentage. Optional ampacity check compares current only against a user-supplied corrected ampacity.
+- This toolkit does **not** perform cable sizing, fault-current design, protection coordination, structural capacity, building-code compliance, or engineering certification. Qualified professionals must independently verify selection, inputs, and applicable standards.
+
+## Status and maintenance
+
+Version 0.1.0 is an initial release. Adoption and production performance are not yet established. Feedback, reproducible bug reports and contributions are welcome. See CONTRIBUTING.md.
+
+MIT licensed. No client drawings, confidential rates or personal records are included.
