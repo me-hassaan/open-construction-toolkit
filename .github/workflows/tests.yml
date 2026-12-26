@@ -25,3 +25,4 @@ jobs:
           node-version: "22"
       - run: node docs/app.test.js
       - run: node docs/suite.test.js
+      - run: node docs/pro.test.js
