@@ -61,7 +61,9 @@ def compare(name, page, width):
 if __name__ == "__main__":
     ART.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(env={
+            **os.environ, "FONTCONFIG_FILE": str(BASE.parent / "fonts.conf")
+        })
         for device, (w, h) in SIZES.items():
             page = browser.new_page(viewport={"width": w, "height": h})
             compare(device, page, w)
