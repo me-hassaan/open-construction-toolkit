@@ -78,6 +78,6 @@ if(typeof document!=='undefined'&&document.querySelector('#steel')){
   $('#boq').addEventListener('input',clearBoq);
   $('#boq').addEventListener('submit',ev=>{ev.preventDefault();try{error($('#boq'));calculate();}catch(e){clearBoq();error($('#boq'),e);}});
   $('#download').addEventListener('click',()=>{try{error($('#boq'));const x=calculate();const c=$('#currency').value;const out=[['item','description','unit','quantity','unit_rate','amount','currency'],...x.lines.map(r=>[r.id,r.description,r.unit,r.quantity,r.rate,Calc.formatCents(r.amount),c])].map(r=>r.map(Calc.csvCell).join(',')).join('\r\n');const blob=new Blob([out],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='construction-boq.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){clearBoq();error($('#boq'),e);}});
-  for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{for(const a of $$('[data-tab]'))a.setAttribute('aria-selected',a===b?'true':'false');for(const p of $$('main > section'))p.hidden=p.id!==b.dataset.tab;});
+  for(const b of $$('[data-tab]'))b.addEventListener('click',()=>{for(const a of $$('[data-tab]'))a.setAttribute('aria-pressed',a===b?'true':'false');for(const p of $$('main > section'))p.hidden=p.id!==b.dataset.tab;});
   addRow();
 }
