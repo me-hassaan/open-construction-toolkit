@@ -13,6 +13,13 @@ fi
 curl -fsS --retry 5 --retry-connrefused "$url" | cmp - docs/index.html
 failed=0
 for suite in v6_e2e accessibility visual; do
-  python "tests/browser/$suite.py" || failed=1
+  if ! python "tests/browser/$suite.py" 2>&1 | tee "artifacts/$suite.log"; then
+    failed=1
+    if [[ ${GITHUB_ACTIONS:-} == true ]]; then
+      # Expose diagnostics even when access to the Actions log store is restricted.
+      details=$(tail -15 "artifacts/$suite.log" | tr '\n' ' ' | cut -c1-1200)
+      echo "::error title=$suite::${details//%/%25}"
+    fi
+  fi
 done
 exit "$failed"
