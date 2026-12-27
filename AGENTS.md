@@ -1,0 +1,8 @@
+# Mandatory development and release rules
+
+Start each task on a separate feature branch from current main. Use the existing cloud checkout. Preserve user changes, projects, calculators, BOQ data and workbook structure. Use fresh browser contexts with synthetic or explicitly authorized data only. Never log credentials or upload user records.
+
+1. The implementation agent makes focused changes and regression tests. Run the checks in [QA.md](QA.md). Batch deterministic tests and share fixtures and sanitized evidence. Use focused diffs and reserve deeper analysis for engineering, security and architecture.
+2. Dispatch four separate reviewers as defined in QA.md. Each must inspect the candidate independently. If agents are unavailable, report that and require fresh isolated review sessions before release. The author cannot sign off on their own changes. Never infer approval from silence, CI or a previous revision.
+3. Record reproducible findings. Fix verified defects on the branch, add regression cases, rerun gates and have independent reviewers retest. Repeat until all mandatory checks pass. Record the final SHA and any coverage gaps. Never weaken assertions, silently skip checks or regenerate baselines to get green CI.
+4. Keep the PR draft and block release for missing evidence, unavailable or failed mandatory checks, significant unresolved defects, pending reviews or absent owner approval. No direct pushes to main, auto-merge, bypasses, merging or production deployment without explicit owner authorization. Require separate approval for production. Stop and ask before merge and before deployment.

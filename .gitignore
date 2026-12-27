@@ -5,3 +5,6 @@ __pycache__/
 build/
 dist/
 *.xlsx
+
+/artifacts/
+/tests/browser/node_modules/
