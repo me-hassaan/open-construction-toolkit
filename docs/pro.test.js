@@ -27,3 +27,9 @@ assert.equal(W.colName(0),'A');assert.equal(W.colName(26),'AA');assert.equal(W.c
 assert.equal(W.mergedRate('D3',['C2:E5']),true);assert.equal(W.mergedRate('F3',['C2:E5']),false);
 const zip=X.zip({'test.bin':new Uint8Array([0,255,3])});assert.ok(zip.includes(255));
 console.log('Workbook address, merged-range and binary ZIP checks passed');
+const multi={...project,sheets:[{name:'Sheet 2',rows:project.rows}]};
+assert.deepEqual(S.validate(multi),multi);
+S.save(storage,multi);assert.deepEqual(S.read(storage),[multi]);
+assert.throws(()=>S.validate({...multi,sheets:[{name:'BOQ',rows:[]}]}));
+assert.throws(()=>S.validate({...multi,sheets:[{name:'Sheet 2',rows:[]},{name:'Sheet 2',rows:[]}]}));
+console.log('V6 additional sheets and legacy snapshots passed');
